@@ -1,17 +1,17 @@
-# Nimbus Platform — 면접 시연 시나리오 (고정)
+# Nimbus Platform —  시연 시나리오 (고정)
 
 **기준일:** 2026-07-30  
 **길이:** 약 **8~12분** (핵심 경로) · 확장 시 15분  
 **원칙:** free-only · 과금 클라우드 실생성 없음 · **코드가 있는 것만 시연**
 
-> **면접용 한 문장**  
+> **한 문장**  
 > 개발자가 Catalog·Wizard·AI 추천으로 서비스를 올리고,  
 > Environment Promote · Secret · Audit · Incident 까지 **Self-Service 운영 포털**로  
 > 이어지는 Platform Engineering 제품을 설계·구현했습니다.
 
 ---
 
-## 0. 시연 전 기동 (2분)
+## 0. 시연 전 기동
 
 ```bash
 # 터미널 1 — API (H2 local)
@@ -38,7 +38,7 @@ cd apps/web && npm run dev
 
 ## 1. 8분 핵심 스크립트 (고정)
 
-시연은 **아래 순서만** 지킨다. 옆길로 빠지지 않는다.
+시연은 **아래 순서**
 
 | # | 화면 | 말할 것 (30초 이내) | 클릭/입력 |
 |---|------|---------------------|-----------|
@@ -62,7 +62,7 @@ cd apps/web && npm run dev
 
 ---
 
-## 2. 화면별 상세 (대본)
+## 2. 화면별 상세
 
 ### 2.1 Login → Dashboard
 
@@ -70,7 +70,7 @@ cd apps/web && npm run dev
 Login (Dev) → Dashboard
 ```
 
-- 헤더 벨: Notifications (읽지 않음 카운트)
+- 헤더 벨: Notifications
 - Stat: Projects / Services / Environments / Ready / Failed Sagas / **Open Incidents** / **Failed Pipelines** / Notifications / Cluster
 
 ### 2.2 Project

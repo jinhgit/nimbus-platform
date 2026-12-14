@@ -286,7 +286,23 @@ nimbus-platform/
 | **Node 20+** | kubectl + kind 또는 k3d |
 | | GitHub OAuth App (로그인/SCM) |
 
-### 30초 로컬 (Docker 없이)
+### 전체 로컬 스택 한 번에 실행
+
+처음 시작할 때는 터미널에서 다음 명령을 실행하세요. 이미 저장소를 복제했다면 마지막 줄만 실행하면 됩니다.
+
+```bash
+git clone https://github.com/jinhgit/nimbus-platform.git
+cd nimbus-platform
+bash scripts/start-local.sh --test --open
+```
+
+Java 21, Node.js 20+, Docker Desktop과 Compose 2.24.4+가 필요합니다. API와 웹을 빌드하고 PostgreSQL, Redis, Prometheus, Grafana를 전용 Compose 프로젝트로 기동합니다. 웹은 `http://localhost:3300/login`, API는 `http://localhost:8380/api/v1/health`에서 열립니다. Prometheus와 Grafana는 각각 `19091`, `13002` 포트를 사용합니다.
+
+`--test`는 Gradle 테스트, OpenAPI 동기화, 데모 API 흐름, Playwright E2E를 실행합니다. Python 3과 Google Chrome이 필요하며, 검증용 프로젝트와 서비스가 생성됩니다. OpenAPI 동기화와 데모 API 흐름만 검증하려면 `--verify`를 사용하세요. `--open`은 기본 브라우저에 로그인 화면을 엽니다.
+
+Docker 없이 실행하려면 `bash scripts/start-local.sh --h2 --test --open`을 사용하세요. 기본 로컬 실행에서 GitHub·Kubernetes 배포는 시뮬레이션으로 진행됩니다. `Ctrl+C`로 종료해도 DB 데이터와 `tmp/nimbus-local/`의 API·웹 로그는 보존됩니다.
+
+### 개발 서버를 개별 실행 (Docker 없이)
 
 ```bash
 git clone https://github.com/jinhgit/nimbus-platform.git
@@ -476,7 +492,7 @@ http://localhost:8080/api/v1/github/oauth/callback
 | Actuator + Micrometer | `/actuator/prometheus` scrape |
 | Prometheus / Grafana | `make obs-up` |
 | Portal `/monitoring` | 링크 · overview · 서비스 메트릭 (미기동 시 **demo metrics**) |
-| Portal `/logs` | 스냅샷 + SSE 스트림 (K8s 연동 시 pod 정보) |
+| Portal `/logs` | 워크스페이스 서비스별 최근 로그 스냅샷 · 새로고침 |
 | Portal `/pipelines` | 빌드 Job 목록 · 로그 · 재실행 |
 
 ```bash

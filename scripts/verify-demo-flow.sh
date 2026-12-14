@@ -6,11 +6,11 @@ STAMP=$(date +%s)
 EMAIL="verify-${STAMP}@nimbus.local"
 
 echo "== health =="
-curl -sf "$API/api/v1/health" | grep -q '"status":"UP"'
+curl -sf "$API/api/v1/health" | grep '"status":"UP"' >/dev/null
 echo OK
 
 echo "== openapi =="
-curl -sf "$API/v3/api-docs" | head -c 200 | grep -q openapi
+curl -sf "$API/v3/api-docs" | grep '^openapi:' >/dev/null
 echo OK
 
 echo "== login =="
@@ -25,9 +25,9 @@ echo OK workspace=$WS
 AUTH="Authorization: Bearer $TOKEN"
 
 echo "== me / permissions / dashboard =="
-curl -sf "$API/api/v1/auth/me" -H "$AUTH" | grep -q canMutate
-curl -sf "$API/api/v1/auth/permissions" -H "$AUTH" | grep -q WORKSPACE_MUTATE
-curl -sf "$API/api/v1/dashboard/overview?workspaceId=$WS" -H "$AUTH" | grep -q openIncidents
+curl -sf "$API/api/v1/auth/me" -H "$AUTH" | grep '"canMutate":true' >/dev/null
+curl -sf "$API/api/v1/auth/permissions" -H "$AUTH" | grep 'WORKSPACE_MUTATE' >/dev/null
+curl -sf "$API/api/v1/dashboard/overview?workspaceId=$WS" -H "$AUTH" | grep '"openIncidents"' >/dev/null
 echo OK
 
 echo "== project =="
@@ -39,7 +39,7 @@ echo OK project=$PID
 echo "== catalog =="
 CAT=$(curl -sf "$API/api/v1/catalog" -H "$AUTH")
 TID=$(echo "$CAT" | python3 -c "import sys,json; d=json.load(sys.stdin)['data']; print(d[0]['id'])")
-curl -sf "$API/api/v1/catalog/$TID" -H "$AUTH" | grep -q blueprint
+curl -sf "$API/api/v1/catalog/$TID" -H "$AUTH" | grep '"blueprint"' >/dev/null
 echo OK template=$TID
 
 echo "== wizard provision =="

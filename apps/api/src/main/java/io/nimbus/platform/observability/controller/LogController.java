@@ -29,13 +29,11 @@ public class LogController {
             @PathVariable UUID serviceId,
             @RequestParam(defaultValue = "100") int limit
     ) {
-        SecurityUtils.requirePrincipal();
-        return ApiResponse.ok(logStreamService.snapshot(serviceId, limit));
+        return ApiResponse.ok(logStreamService.snapshot(SecurityUtils.requirePrincipal(), serviceId, limit));
     }
 
     @GetMapping(path = "/services/{serviceId}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream(@PathVariable UUID serviceId) {
-        SecurityUtils.requirePrincipal();
-        return logStreamService.stream(serviceId);
+        return logStreamService.stream(SecurityUtils.requirePrincipal(), serviceId);
     }
 }

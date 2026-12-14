@@ -35,7 +35,7 @@ coverage/
 
 # Logs
 *.log
-logs/
+/logs/
 
 # Local
 tmp/

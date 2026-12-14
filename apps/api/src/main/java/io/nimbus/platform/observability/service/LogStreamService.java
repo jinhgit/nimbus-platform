@@ -1,11 +1,13 @@
 package io.nimbus.platform.observability.service;
 
+import io.nimbus.platform.auth.security.NimbusPrincipal;
 import io.nimbus.platform.common.exception.BusinessException;
 import io.nimbus.platform.common.exception.ErrorCode;
 import io.nimbus.platform.k8s.client.LocalKubernetesGateway;
 import io.nimbus.platform.observability.dto.ObservabilityDtos;
 import io.nimbus.platform.serviceapp.domain.AppService;
 import io.nimbus.platform.serviceapp.repository.AppServiceRepository;
+import io.nimbus.platform.workspace.service.WorkspaceBootstrapService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -24,18 +26,21 @@ public class LogStreamService {
     private static final Logger log = LoggerFactory.getLogger(LogStreamService.class);
     private final AppServiceRepository appServiceRepository;
     private final LocalKubernetesGateway k8sGateway;
+    private final WorkspaceBootstrapService workspaceBootstrapService;
     private final ExecutorService executor = Executors.newCachedThreadPool();
 
     public LogStreamService(
             AppServiceRepository appServiceRepository,
-            LocalKubernetesGateway k8sGateway
+            LocalKubernetesGateway k8sGateway,
+            WorkspaceBootstrapService workspaceBootstrapService
     ) {
         this.appServiceRepository = appServiceRepository;
         this.k8sGateway = k8sGateway;
+        this.workspaceBootstrapService = workspaceBootstrapService;
     }
 
-    public ObservabilityDtos.LogSnapshot snapshot(UUID serviceId, int limit) {
-        AppService service = requireService(serviceId);
+    public ObservabilityDtos.LogSnapshot snapshot(NimbusPrincipal principal, UUID serviceId, int limit) {
+        AppService service = requireService(principal, serviceId);
         int n = Math.min(Math.max(limit, 10), 500);
 
         if (canUseK8sLogs(service)) {
@@ -55,8 +60,8 @@ public class LogStreamService {
         );
     }
 
-    public SseEmitter stream(UUID serviceId) {
-        AppService service = requireService(serviceId);
+    public SseEmitter stream(NimbusPrincipal principal, UUID serviceId) {
+        AppService service = requireService(principal, serviceId);
         SseEmitter emitter = new SseEmitter(0L);
         executor.execute(() -> {
             try {
@@ -171,8 +176,10 @@ public class LogStreamService {
                 && !"SIMULATED".equalsIgnoreCase(service.getK8sStatus());
     }
 
-    private AppService requireService(UUID serviceId) {
-        return appServiceRepository.findByIdAndDeletedAtIsNull(serviceId)
+    private AppService requireService(NimbusPrincipal principal, UUID serviceId) {
+        AppService service = appServiceRepository.findByIdAndDeletedAtIsNull(serviceId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.SERVICE_NOT_FOUND));
+        workspaceBootstrapService.requireMember(service.getWorkspaceId(), principal.userId());
+        return service;
     }
 }

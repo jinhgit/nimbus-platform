@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+
 const features = [
   {
     title: "Service Wizard",
@@ -50,7 +52,7 @@ export default function HomePage() {
             Dashboard
           </Link>
           <a
-            href="http://localhost:8080/api/v1/health"
+            href={`${apiBase}/api/v1/health`}
             className="nimbus-btn-ghost px-5 py-2.5"
             target="_blank"
             rel="noreferrer"

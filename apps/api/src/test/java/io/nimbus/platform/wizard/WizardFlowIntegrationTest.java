@@ -130,11 +130,33 @@ class WizardFlowIntegrationTest {
         }
         assertThat(completed).isTrue();
 
-        mockMvc.perform(get("/api/v1/services")
+        MvcResult services = mockMvc.perform(get("/api/v1/services")
                         .param("projectId", projectId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[0].name").value("payment-api"))
-                .andExpect(jsonPath("$.data[0].status").value("READY"));
+                .andExpect(jsonPath("$.data[0].status").value("READY"))
+                .andReturn();
+        String serviceId = objectMapper.readTree(services.getResponse().getContentAsString())
+                .path("data").path(0).path("id").asText();
+        String logPath = "/api/v1/logs/services/" + serviceId;
+
+        mockMvc.perform(get(logPath).header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.lines").isNotEmpty());
+
+        MvcResult outsiderLogin = mockMvc.perform(post("/api/v1/auth/dev-login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Log Access Test","email":"log-access-test@nimbus.local"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        String outsiderToken = objectMapper.readTree(outsiderLogin.getResponse().getContentAsString())
+                .path("data").path("accessToken").asText();
+        for (String path : new String[]{logPath, logPath + "/stream"}) {
+            mockMvc.perform(get(path).header("Authorization", "Bearer " + outsiderToken))
+                    .andExpect(status().isForbidden());
+        }
     }
 }

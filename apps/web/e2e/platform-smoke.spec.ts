@@ -146,6 +146,11 @@ test.describe("Nimbus platform smoke", () => {
     });
     await expect(page.getByText("Environments")).toBeVisible();
 
+    await page.goto(`/logs?serviceId=${serviceId}`);
+    await expect(page.getByRole("heading", { name: "Logs", exact: true })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "서비스" })).toHaveValue(serviceId!);
+    await expect(page.locator("pre")).toContainText(serviceName);
+
     // 5) Audit
     await page.goto("/audit");
     await expect(page.getByRole("heading", { name: "Audit" })).toBeVisible();
@@ -163,7 +168,8 @@ test.describe("Nimbus platform smoke", () => {
     // 6) Dashboard widgets
     await page.goto("/dashboard");
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-    await expect(page.getByText("Environments").or(page.getByText("Audit"))).toBeVisible();
+    await expect(page.getByRole("main").getByText("Environments", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Audit 요약", exact: true })).toBeVisible();
 
     // 7) Settings members — invite VIEWER (API + UI verify list)
     const viewerEmail = `viewer-${stamp}@nimbus.local`;

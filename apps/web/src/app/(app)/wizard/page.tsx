@@ -71,6 +71,7 @@ export default function WizardPage() {
   const [saga, setSaga] = useState<ProvisionSaga | null>(null);
   const [canMutate, setCanMutate] = useState(true);
   const [workspaceRole, setWorkspaceRole] = useState<string | null>(null);
+  const wizardId = wizard?.id;
 
   useEffect(() => {
     fetchMe().then(async (me) => {
@@ -99,13 +100,14 @@ export default function WizardPage() {
   }, []);
 
   useEffect(() => {
-    if (!wizard || step !== 5) return;
-    if (wizard.status === "COMPLETED") return;
+    if (!wizardId || step !== 5) return;
+    let active = true;
     const id = setInterval(async () => {
       const [res, s] = await Promise.all([
-        getWizard(wizard.id),
-        fetchWizardSaga(wizard.id),
+        getWizard(wizardId),
+        fetchWizardSaga(wizardId),
       ]);
+      if (!active) return;
       if (res.success && res.data) {
         setWizard(res.data);
         if (res.data.status === "COMPLETED") {
@@ -114,8 +116,11 @@ export default function WizardPage() {
       }
       if (s.success && s.data) setSaga(s.data);
     }, 500);
-    return () => clearInterval(id);
-  }, [wizard?.id, wizard?.status, step]);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
+  }, [wizardId, step]);
 
   // Complete 단계에서 생성된 서비스 상세 로드
   useEffect(() => {
@@ -193,14 +198,13 @@ export default function WizardPage() {
           return;
         }
         setPreview(v.data);
-        setStep(5);
         const exec = await executeWizard(wizard.id);
-        if (!exec.success) {
+        if (!exec.success || !exec.data) {
           setError(exec.error?.message ?? "배포 시작에 실패했습니다.");
           return;
         }
-        const refreshed = await getWizard(wizard.id);
-        if (refreshed.data) setWizard(refreshed.data);
+        setWizard({ ...wizard, status: exec.data.status, progress: exec.data.progress });
+        setStep(5);
       }
     } finally {
       setLoading(false);

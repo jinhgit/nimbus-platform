@@ -1,5 +1,25 @@
 # Demo Core Flow — Verification Record
 
+## 전체 로컬 검증
+
+```bash
+bash scripts/start-local.sh --test --open
+```
+
+이 명령은 Java 21로 API를 빌드하고 Gradle 테스트를 실행한 뒤, 잠금 파일 기준으로 웹 의존성을 설치하고 Next.js를 빌드합니다. PostgreSQL·Redis·Prometheus·Grafana, API와 웹을 기동하고 OpenAPI, 데모 API, Chrome E2E를 검증합니다. 실행 환경과 옵션은 [README](../../README.md#전체-로컬-스택-한-번에-실행)를 참고하세요.
+
+| 확인 범위 | 검증 항목 |
+|----------|-----------|
+| API · PostgreSQL | Dev Login, 권한, 프로젝트, 카탈로그, Wizard 완료, 서비스 저장, 환경·태그·알림·Incident·감사 로그 |
+| Chrome | 로그인, 프로젝트 생성, 서비스 상세에서 로그 조회, 대시보드·감사·설정·운영 화면 |
+| Observability | API `/actuator/health`, Prometheus `nimbus-api` 수집 대상, Grafana `/api/health` |
+
+로컬 데모에서는 GitHub 저장소 생성과 Kubernetes·Argo 배포를 시뮬레이션합니다. 전체 로컬 스택은 웹 `3300`, API `8380`, Prometheus `19091`, Grafana `13002` 포트를 사용하며 터미널과 `tmp/nimbus-local/`에서 결과를 확인할 수 있습니다.
+
+---
+
+## 기존 H2 데모 검증 기록
+
 **Date:** 2026-07-30  
 **Scope:** 면접 시연 핵심 경로 (API automated + screenshots)
 
